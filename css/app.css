@@ -537,17 +537,26 @@ body.no-anim .card,body.no-anim .pair,body.no-anim .pl{animation:none}
   .statuschip{font-size:.6rem;padding:5px 9px}
 }
 
-/* ---------- Weihnachten: Schneefall + Lichterkette (nur 1. Dez – 6. Jän, siehe initXmas) ---------- */
+/* ---------- Weihnachten: Schneefall, Lichterkette, Schneemänner (nur 1. Dez – 6. Jän, siehe initXmas) ---------- */
 .xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990;opacity:.8}
-.xmas-lights{position:fixed;left:0;right:0;top:0;height:18px;pointer-events:none;z-index:9991;opacity:.8;
-  border-top:1px solid rgba(255,255,255,.14);
+.xmas-lights{position:fixed;left:0;right:0;top:0;height:36px;pointer-events:none;z-index:9991}
+.xmas-lights i{position:absolute;inset:0;background-repeat:repeat-x;background-size:200px 36px}
+.xmas-lights i.a,.xmas-lights i.b{filter:drop-shadow(0 0 6px rgba(255,220,150,.75))}
+.xmas-lights i.a{animation:xmasTwinkle 1.8s ease-in-out infinite alternate}
+.xmas-lights i.b{animation:xmasTwinkle 1.8s ease-in-out infinite alternate-reverse}
+@keyframes xmasTwinkle{from{opacity:.35}to{opacity:1}}
+/* Schneedecke: sanfte Hügel am unteren Rand, darauf die Schneemänner */
+.xmas-ground{position:fixed;left:0;right:0;bottom:0;height:22px;pointer-events:none;z-index:9989;
   background:
-    radial-gradient(circle at 14px 8px,#e5484d 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
-    radial-gradient(circle at 42px 11px,#f2c14e 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
-    radial-gradient(circle at 70px 8px,#46b36a 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
-    radial-gradient(circle at 98px 11px,#e9eef5 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x;
-  filter:drop-shadow(0 0 5px rgba(255,214,140,.55));
-  animation:xmasTwinkle 2.6s ease-in-out infinite alternate}
-@keyframes xmasTwinkle{from{opacity:.5}to{opacity:.9}}
-@media (prefers-reduced-motion: reduce){.xmas-lights{animation:none}}
-@media print{.xmas-snow,.xmas-lights{display:none}}
+    radial-gradient(ellipse 130px 20px at 12% 100%,rgba(240,245,251,.85) 0 98%,transparent 100%),
+    radial-gradient(ellipse 190px 16px at 46% 100%,rgba(240,245,251,.7) 0 98%,transparent 100%),
+    radial-gradient(ellipse 150px 22px at 88% 100%,rgba(240,245,251,.85) 0 98%,transparent 100%),
+    linear-gradient(to top,rgba(240,245,251,.55) 0 5px,transparent 6px)}
+.xmas-man{position:absolute;bottom:4px;height:74px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45));opacity:.95}
+.xmas-man.m1{left:22px}
+.xmas-man.m2{right:26px;height:58px;transform:scaleX(-1)}
+.xmas-man.m3{right:74px;height:40px;bottom:2px}
+@media(max-width:780px){.xmas-lights{height:27px}.xmas-lights i{background-size:150px 27px}
+  .xmas-man.m1{height:50px;left:8px}.xmas-man.m2{height:40px;right:8px}.xmas-man.m3{display:none}.xmas-ground{height:15px}}
+@media (prefers-reduced-motion: reduce){.xmas-lights i{animation:none;opacity:.85}}
+@media print{.xmas-snow,.xmas-lights,.xmas-ground{display:none}}

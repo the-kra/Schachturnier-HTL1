@@ -2196,7 +2196,7 @@ window.addEventListener('load', function(){ try{startGlobe();}catch(e){} try{run
 setInterval(function(){ try{tickClocks();}catch(e){} }, 1000);
 
 /* ============================ WEIHNACHTEN ============================
-   Dezenter Schneefall + Lichterkette am oberen Rand — automatisch von 1. Dez bis 6. Jän.
+   Dezenter Schneefall, Lichterkette oben, Schneedecke + Schneemänner unten — automatisch von 1. Dez bis 6. Jän.
    Erzwingen mit ?xmas, abschalten mit ?noxmas. Liegt über allem, fängt aber keine Klicks. */
 function xmasActive(){
   if(_params.has("noxmas")) return false;
@@ -2207,8 +2207,35 @@ function xmasActive(){
 function initXmas(){
   if(!xmasActive() || document.querySelector(".xmas-lights")) return;
   document.body.classList.add("xmas");
+  // Lichterkette: durchhängendes Kabel + Lämpchen, zwei Gruppen blinken abwechselnd
   var lights=document.createElement("div"); lights.className="xmas-lights"; lights.setAttribute("aria-hidden","true");
+  var bulb=function(x,y,c){ return '<rect x="'+(x-2)+'" y="'+(y-1)+'" width="4" height="4" rx="1" fill="#2b2f36"/><ellipse cx="'+x+'" cy="'+(y+8)+'" rx="4.2" ry="6" fill="'+c+'"/><ellipse cx="'+(x-1.3)+'" cy="'+(y+6)+'" rx="1.2" ry="2" fill="#fff" opacity=".55"/>'; };
+  var strip=function(inner){ return "url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="36" viewBox="0 0 200 36">'+inner+'</svg>')+"\")"; };
+  var wire='<path d="M0 4 Q50 24 100 4 T200 4" fill="none" stroke="#3a4048" stroke-width="1.4"/>';
+  var la=document.createElement("i"), lb=document.createElement("i"), lw=document.createElement("i");
+  lw.style.backgroundImage=strip(wire);
+  la.className="a"; la.style.backgroundImage=strip(bulb(25,11,"#e5484d")+bulb(125,11,"#46b36a"));
+  lb.className="b"; lb.style.backgroundImage=strip(bulb(75,11,"#f2c14e")+bulb(175,11,"#6cc3f0"));
+  lights.appendChild(lw); lights.appendChild(la); lights.appendChild(lb);
   document.body.appendChild(lights);
+
+  // Schneedecke am unteren Rand + Schneemänner
+  var man=function(scarf,cls){
+    return '<svg class="xmas-man '+cls+'" viewBox="0 0 64 84" xmlns="http://www.w3.org/2000/svg">'
+      +'<path d="M14 46 L2 36 M6 39 L3 44" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      +'<path d="M50 46 L62 37 M58 40 L61 45" stroke="#6b4a2f" stroke-width="2" stroke-linecap="round" fill="none"/>'
+      +'<circle cx="32" cy="60" r="21" fill="#f4f7fb" stroke="#c9d3df" stroke-width="1.2"/>'
+      +'<circle cx="32" cy="30" r="14" fill="#f8fafd" stroke="#c9d3df" stroke-width="1.2"/>'
+      +'<path d="M19 40 Q32 47 45 40 L45 44 Q32 51 19 44 Z" fill="'+scarf+'"/><path d="M40 44 L44 58 L38 57 L37 45 Z" fill="'+scarf+'"/>'
+      +'<rect x="21" y="3" width="22" height="15" rx="2" fill="#23262c"/><rect x="16" y="16" width="32" height="4" rx="2" fill="#23262c"/><rect x="21" y="12" width="22" height="3.5" fill="'+scarf+'"/>'
+      +'<circle cx="27" cy="27" r="1.9" fill="#23262c"/><circle cx="37" cy="27" r="1.9" fill="#23262c"/>'
+      +'<path d="M32 30 L44 33 L32 35 Z" fill="#f08a24"/>'
+      +'<circle cx="32" cy="54" r="2" fill="#23262c"/><circle cx="32" cy="63" r="2" fill="#23262c"/><circle cx="32" cy="72" r="2" fill="#23262c"/>'
+      +'</svg>';
+  };
+  var ground=document.createElement("div"); ground.className="xmas-ground"; ground.setAttribute("aria-hidden","true");
+  ground.innerHTML=man("#c9252d","m1")+man("#1f7a3f","m2")+man("#c9252d","m3");
+  document.body.appendChild(ground);
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // kein Schneefall bei reduzierter Bewegung
 
   var cv=document.createElement("canvas"); cv.className="xmas-snow"; cv.setAttribute("aria-hidden","true");
