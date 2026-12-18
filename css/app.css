@@ -536,3 +536,18 @@ body.no-anim .card,body.no-anim .pair,body.no-anim .pl{animation:none}
   .brand-logo{width:40px;height:40px}
   .statuschip{font-size:.6rem;padding:5px 9px}
 }
+
+/* ---------- Weihnachten: Schneefall + Lichterkette (nur 1. Dez – 6. Jän, siehe initXmas) ---------- */
+.xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990;opacity:.8}
+.xmas-lights{position:fixed;left:0;right:0;top:0;height:18px;pointer-events:none;z-index:9991;opacity:.8;
+  border-top:1px solid rgba(255,255,255,.14);
+  background:
+    radial-gradient(circle at 14px 8px,#e5484d 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
+    radial-gradient(circle at 42px 11px,#f2c14e 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
+    radial-gradient(circle at 70px 8px,#46b36a 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x,
+    radial-gradient(circle at 98px 11px,#e9eef5 0 3px,transparent 4.5px) 0 0/112px 18px repeat-x;
+  filter:drop-shadow(0 0 5px rgba(255,214,140,.55));
+  animation:xmasTwinkle 2.6s ease-in-out infinite alternate}
+@keyframes xmasTwinkle{from{opacity:.5}to{opacity:.9}}
+@media (prefers-reduced-motion: reduce){.xmas-lights{animation:none}}
+@media print{.xmas-snow,.xmas-lights{display:none}}

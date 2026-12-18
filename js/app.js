@@ -2192,5 +2192,60 @@ function initBgFX(){
   var _rt; window.addEventListener('resize', function(){ clearTimeout(_rt); _rt=setTimeout(resize,200); });
   resize(); requestAnimationFrame(draw);
 }
-window.addEventListener('load', function(){ try{startGlobe();}catch(e){} try{runOrbitReveal();}catch(e){} try{initBgFX();}catch(e){} try{initHeaderFx();}catch(e){} });
+window.addEventListener('load', function(){ try{startGlobe();}catch(e){} try{runOrbitReveal();}catch(e){} try{initBgFX();}catch(e){} try{initHeaderFx();}catch(e){} try{initXmas();}catch(e){} });
 setInterval(function(){ try{tickClocks();}catch(e){} }, 1000);
+
+/* ============================ WEIHNACHTEN ============================
+   Dezenter Schneefall + Lichterkette am oberen Rand — automatisch von 1. Dez bis 6. Jän.
+   Erzwingen mit ?xmas, abschalten mit ?noxmas. Liegt über allem, fängt aber keine Klicks. */
+function xmasActive(){
+  if(_params.has("noxmas")) return false;
+  if(_params.has("xmas")) return true;
+  var d=new Date(), m=d.getMonth(), t=d.getDate();
+  return m===11 || (m===0 && t<=6);
+}
+function initXmas(){
+  if(!xmasActive() || document.querySelector(".xmas-lights")) return;
+  document.body.classList.add("xmas");
+  var lights=document.createElement("div"); lights.className="xmas-lights"; lights.setAttribute("aria-hidden","true");
+  document.body.appendChild(lights);
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // kein Schneefall bei reduzierter Bewegung
+
+  var cv=document.createElement("canvas"); cv.className="xmas-snow"; cv.setAttribute("aria-hidden","true");
+  document.body.appendChild(cv);
+  var ctx=cv.getContext("2d"), W=0, H=0, dpr=1, flakes=[];
+  function mk(top){
+    var r=0.8+Math.random()*2.0;
+    return { x:Math.random()*W, y:top?-5:Math.random()*H, r:r,
+             v:0.25+r*0.22+Math.random()*0.25,          // Fallgeschwindigkeit (größer = näher = schneller)
+             a:0.22+Math.random()*0.45,                 // Deckkraft
+             ph:Math.random()*6.283, sw:0.3+Math.random()*0.6 };
+  }
+  function size(){
+    dpr=Math.min(2, window.devicePixelRatio||1);
+    W=window.innerWidth; H=window.innerHeight;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.max(24, Math.min(80, Math.round(W/20)));
+    while(flakes.length<n) flakes.push(mk(false));
+    flakes.length=n;
+  }
+  size(); window.addEventListener("resize", size);
+  var last=0;
+  function step(ts){
+    requestAnimationFrame(step);
+    if(document.hidden) return;
+    var dt=Math.min(3, (ts-last)/16.7||1); last=ts;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#fff";
+    for(var i=0;i<flakes.length;i++){
+      var f=flakes[i];
+      f.y+=f.v*dt; f.ph+=0.012*dt; f.x+=Math.sin(f.ph)*f.sw*0.35*dt;
+      if(f.y>H+6){ flakes[i]=mk(true); continue; }
+      if(f.x<-6) f.x=W+5; else if(f.x>W+6) f.x=-5;
+      ctx.globalAlpha=f.a;
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  requestAnimationFrame(step);
+}
