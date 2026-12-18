@@ -13,7 +13,7 @@ const CONFIG = {
             { phone } statt { email } und type:"sms" verwenden. Erfordert einen
             kostenpflichtigen SMS-Provider in Supabase (Twilio/MessageBird/Vonage).
    VERIFY_DEFAULT greift nur, solange in der DB (noch) nichts gesetzt ist. */
-const VERIFY_DEFAULT = "code";
+const VERIFY_DEFAULT = "none";   // "none", weil der Live-DB die Spalte verify_mode fehlt (18.12.2026) — sonst sehen Schüler "Noch nicht freigeschaltet"
 
 /* LEHRER-LOGIN
    Mit Supabase (Online): echtes Login per E-Mail + Passwort über Supabase Auth.
