@@ -1696,7 +1696,7 @@ function renderBeamer(){
       :state.status==="finished"?(state.awarded
           ?`<div class="bm-reminder">${ic('trophy')} Danke fürs Mitspielen — bis zum nächsten Turnier!</div>`
           :`<div class="bm-reminder">${ic('flag')} Bitte alle Bretter aufgebaut stehen lassen — danke!</div>`):""}
-    <div class="bm-foot"><span id="bmFootSlot"></span></div>`;
+`;
   mountBeamerClock(); mountBeamerLogo(); mountBeamerFoot();
 
   if(panel==="joinhall"){
@@ -2123,9 +2123,7 @@ function tickClocks(){
 }
 /* Seitenkopf: Uhr ticken + kranzlab + Footer-kranzlab einsetzen (einmalig) */
 function initHeaderFx(){
-  // animiertes kranzlab nur in der Admin-Ansicht
-  var hk=document.getElementById('hdrKranzlab'); if(hk && IS_ADMIN && !hk.firstChild) hk.innerHTML=kranzlabSVG('-h','#f2ab57');
-  // dezentes kranzlab im Footer: ohne Mond, silberne Wellenlinie
+  // dezentes kranzlab nur im Footer: ohne Mond, silberne Wellenlinie
   var fk=document.getElementById('footKranzlab'); if(fk && !fk.firstChild) fk.innerHTML=kranzlabSVG('-f','#c2c7cf',true);
   tickClocks();
 }
