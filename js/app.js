@@ -105,9 +105,9 @@ function useExtern(){ return !liveOnly() && !!(state.qr_extern && (state.reg_lin
 function regTarget(){ return useExtern() ? (state.reg_link||"").trim() : (location.origin+location.pathname); }
 function linkLabel(u){ return String(u||"").replace(/^https?:\/\//,"").replace(/\/+$/,""); }
 const MODE_INFO = {
-  none:  { label:"Offen",  desc:"Schüler tippen nur Name + Klasse und sind sofort in der Liste. Keine Bestätigung, keine Kontaktdaten — am schnellsten." },
-  code:  { label:"Code",   desc:"Du legst unten einen Code fest, der am Beamer steht. Nur wer den Code eintippt, kann sich anmelden. Keine Kontaktdaten, DSGVO-freundlich." },
-  email: { label:"E-Mail", desc:"Schüler bekommen einen 6-stelligen Code an ihre Mail und bestätigen damit. Braucht Supabase + eigenen SMTP (siehe README)." }
+  none:  { label:"Ohne Code",  desc:"Schüler tippen nur Name + Klasse und sind sofort in der Liste. Keine Bestätigung, keine Kontaktdaten — am schnellsten." },
+  code:  { label:"Mit Code vom Beamer",   desc:"Du legst unten einen Code fest, der am Beamer steht. Nur wer den Code eintippt, kann sich anmelden. Keine Kontaktdaten, DSGVO-freundlich." },
+  email: { label:"Mit E-Mail-Code", desc:"Schüler bekommen einen 6-stelligen Code an ihre Mail und bestätigen damit. Braucht Supabase + eigenen SMTP (siehe README)." }
 };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-"+Math.random().toString(36).slice(2)+Date.now());
 const $ = sel => document.querySelector(sel);
@@ -556,7 +556,8 @@ function makePairings(round){
   return out;
 }
 /* Bretter: Liste der Bezeichnungen (Anzahl = Kapazität, leer = unbegrenzt) */
-function boardLabels(){ return (state.board_labels||"").split(/[\n,]+/).map(s=>s.trim()).filter(Boolean); }
+/* Trennt an Komma/Zeilenumbruch — und auch dort, wo ein Komma vergessen wurde ("Brett 4 Brett 5") */
+function boardLabels(){ return (state.board_labels||"").split(/[\n,]+|\s+(?=Brett\s*\d)/).map(s=>s.trim()).filter(Boolean); }
 function boardCap(){ return boardLabels().length; }
 
 /* ============================ AKTIONEN ============================ */
@@ -641,10 +642,12 @@ function fmtDur(min){
   const h=Math.floor(min/60), m=min%60;
   return h ? (m? `${h} h ${m} min` : `${h} h`) : `${m} min`;
 }
-/* Grobe Dauer-Schätzung: Runden × Rundenlänge (Partien laufen parallel).
-   Pro Runde: ~Grundbedenkzeit/Spieler + Inkrement + Overhead (Wechsel, Ergebnis
-   eintragen, nächste Auslosung). Hängt nur an Runden/Bedenkzeit, nicht an der
-   Spielerzahl — wird daher immer angezeigt. */
+/* Dauer-Schätzung: Runden × Rundenlänge (Partien laufen parallel).
+   Eine Runde ist erst fertig, wenn die LÄNGSTE Partie fertig ist. Die längste Partie
+   kann beide Uhren ausschöpfen: 2 × (Grundzeit + Inkrement für ~40 Züge).
+   hi = alle Runden laufen bis zur letzten Sekunde + 5 Min Wechsel (damit planen)
+   lo = längste Partie braucht ~60 % davon + 4 Min Wechsel (zügiger Verlauf)
+   Bei weniger Brettern als Partien wird nacheinander gespielt (waves). */
 function forecast(){
   const n=state.players.filter(p=>!p.withdrawn).length;
   const rounds=state.num_rounds||0;
@@ -652,9 +655,9 @@ function forecast(){
   const games=Math.floor(n/2);
   const cap=boardCap();
   const waves = (cap>0 && games>cap) ? games/cap : 1;   // mehr Partien als Bretter -> nacheinander
-  const perRound = base + inc*40/60 + 3;   // Min: Grundzeit + Inkrement(~40 Züge) + 3 Overhead
-  const lo = rounds * perRound * 0.83 * waves;
-  const hi = rounds * perRound * 1.12 * waves;
+  const maxGame = 2 * (base + inc*40/60);   // Min: beide Uhren voll ausgeschöpft
+  const lo = rounds * waves * (maxGame*0.6 + 4);
+  const hi = rounds * waves * (maxGame + 5);
   const recRounds=Math.max(3, Math.ceil(Math.log2(Math.max(2,n))));
   return { n, rounds, games, cap, waves, lo, hi, recRounds };
 }
@@ -760,16 +763,18 @@ function renderRegistration(app){
           <select id="cfgTime">${tcOptions(state.time_control)}</select></div>
       </div>
       <span class="code-hint">Format „Minuten + Sekunden je Zug" (z. B. 5 + 3 = 5 Min Grundzeit + 3 Sek pro Zug). Nur bei den <b>„… 40 Züge (FIDE)"</b>-Varianten gilt die Zeit für die ersten 40 Züge (klassische Turnierzeit).</span>
-      <div class="forecast">${ic('clock')}<span>Geschätzte Dauer: <b>ca. ${fmtDur(fc.lo)} – ${fmtDur(fc.hi)}</b></span>
+      <div class="forecast">${ic('clock')}<span title="Untere Zahl: zügiger Verlauf. Obere Zahl: jede Runde läuft bis zur letzten Sekunde beider Uhren, plus 5 Min Wechsel.">Geschätzte Dauer: <b>ca. ${fmtDur(fc.lo)} – ${fmtDur(fc.hi)}</b> · zum Planen: <b>${fmtDur(fc.hi)}</b></span>
         <span class="fc-sub">${fc.rounds} Runden · ${fc.games} Partien · ${fc.n} Spieler${fc.waves>1?` · ⏳ ${fc.cap} Bretter → ${Math.ceil(fc.waves*10)/10}× nacheinander`:""}${fc.n>=2?` · empfohlen: <b>${fc.recRounds}</b> Runden (≈ log₂ der Teilnehmer)`:""}</span></div>
       <div class="codebox">
+        <div class="field" style="margin:0;max-width:110px"><label>Anzahl Bretter</label>
+          <input id="cfgBoardCount" type="number" min="0" max="200" inputmode="numeric" value="${boardCap()}" title="Zahl eintippen — die Liste rechts wird als Brett 1 … Brett N neu geschrieben. 0 = keine Brettnummern."></div>
         <div class="field" style="margin:0;flex:1;min-width:220px"><label>Bretter — Bezeichnungen (eine pro Zeile/Komma · ${boardCap()} Bretter${boardCap()?"":" · leer = unbegrenzt"})</label>
           <textarea id="cfgBoards" rows="2" style="resize:vertical">${esc(state.board_labels||"")}</textarea></div>
         <span class="code-hint">Mehr Partien als Bretter → Rest wartet in der Warteschlange und rückt automatisch nach. <b>Leer = keine Brettnummern & keine Warteschlange</b> (alle spielen gleichzeitig).
           <label class="chk" style="display:flex;align-items:center;gap:7px;margin-top:8px;cursor:pointer"><input type="checkbox" id="cfgBeamerBoards" ${state.beamer_boards!==false?"checked":""}> Brettnummern am Beamer anzeigen</label></span>
       </div>
       <div class="modepick">
-        <div class="mp-head"><span class="mp-label">Anmeldung</span>
+        <div class="mp-head"><span class="mp-label">Anmeldung absichern</span>
           <div class="mp-opts">${["none","code","email"].map(m=>`<button class="mp${VMODE()===m?" on":""}" data-m="${m}" title="${esc(MODE_INFO[m].desc)}">${esc(MODE_INFO[m].label)}</button>`).join("")}</div>
         </div>
         <div class="mp-desc">${esc(MODE_INFO[VMODE()].desc)}</div>
@@ -781,14 +786,14 @@ function renderRegistration(app){
         <span class="code-hint">Code am Beamer zeigen — nur damit kann man sich anmelden.</span>
       </div>`:""}
       <div class="modepick">
-        <div class="mp-head"><span class="mp-label">QR / Anmeldung zeigt auf</span>
+        <div class="mp-head"><span class="mp-label">Wo meldet man sich an?</span>
           <div class="mp-opts">
-            <button class="mp${(!state.qr_extern&&!state.live_only)?" on":""}" data-qr="self">Schüleransicht</button>
-            <button class="mp${(state.qr_extern&&!state.live_only)?" on":""}" data-qr="extern">Externer Link</button>
-            <button class="mp${state.live_only?" on":""}" data-qr="live">Spiel Live</button>
+            <button class="mp${(!state.qr_extern&&!state.live_only)?" on":""}" data-qr="self">Hier auf der Seite</button>
+            <button class="mp${(state.qr_extern&&!state.live_only)?" on":""}" data-qr="extern">Über anderen Link</button>
+            <button class="mp${state.live_only?" on":""}" data-qr="live">Keine Anmeldung · nur zuschauen</button>
           </div>
         </div>
-        <div class="mp-desc">${state.live_only?"<b>Spiel Live:</b> keine Anmeldung — QR &amp; Links zeigen nur auf die Schüler-Liveansicht (Spielplan &amp; Tabelle). Schüler bekommen trotzdem einen QR zum Teilen.":state.qr_extern?"QR &amp; Links (Beamer, Dashboard, Schülerseite) zeigen auf deinen externen Link.":"QR &amp; Links zeigen auf die Schüleransicht — Spielplan, Tabelle &amp; Anmeldung in der App."}</div>
+        <div class="mp-desc">${state.live_only?"<b>Achtung: Anmeldung ist aus.</b> QR &amp; Link zeigen nur Spielplan &amp; Tabelle zum Zuschauen — niemand kann sich selbst eintragen. Teilnehmer trägst du selbst ein oder importierst sie.":state.qr_extern?"Anmeldung läuft woanders (z.&nbsp;B. Forms): QR &amp; Link am Beamer und auf der Schülerseite führen zu deinem Link unten.":"<b>Anmeldung ist offen:</b> Wer den QR scannt oder den Link öffnet, trägt sich hier auf der Seite selbst ein und sieht Spielplan &amp; Tabelle."}</div>
       </div>
       ${(state.qr_extern&&!state.live_only)?`<div class="codebox">
         <div class="field" style="margin:0;flex:1;min-width:180px"><label>Externer Link — Hinweistext</label>
@@ -822,6 +827,10 @@ function renderRegistration(app){
     $("#cfgRounds").onchange=e=>patchState({num_rounds:+e.target.value}).then(render);
     $("#cfgTime").onchange=e=>patchState({time_control:e.target.value}).then(render);
     const cb=$("#cfgBoards"); if(cb) cb.onchange=e=>patchState({board_labels:e.target.value}).then(render);
+    const bc=$("#cfgBoardCount"); if(bc) bc.onchange=e=>{
+      const n=Math.max(0,Math.min(200,parseInt(e.target.value,10)||0));
+      patchState({board_labels:Array.from({length:n},(_,i)=>"Brett "+(i+1)).join(", ")}).then(render);
+    };
     const bb=$("#cfgBeamerBoards"); if(bb) bb.onchange=e=>patchState({beamer_boards:e.target.checked});
     ab.querySelectorAll(".mp").forEach(b=>b.onclick=()=>{
       if(b.dataset.qr){ const v=b.dataset.qr;

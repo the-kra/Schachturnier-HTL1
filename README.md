@@ -20,7 +20,7 @@ Ein schlankes Web-Tool, um an der Schule ein **Schachturnier im Schweizer System
 - **Anmeldung per Handy** — Schüler scannen den QR-Code (Beamer-Header oder Anmelde-Seite) und tragen sich selbst ein. Live auf allen Geräten.
 - **Drei Anmeldemodi**, live im Admin-Panel umschaltbar (kein Code-Edit nötig):
   - **Offen** – nur Name + Klasse/Funktion · **Code** – Event-Code vom Beamer (DSGVO-freundlich, *Standard*) · **E-Mail** – 6-stelliger Code an die Schul-Mail
-- **QR-Umschalter (3 Modi)** — QR/Anmeldung zeigt wahlweise auf die **Schüleransicht** (Anmeldung + Spielplan/Tabelle in der App), einen **externen Link**, oder **Spiel Live** (keine Anmeldung; Schüler bekommen nur einen QR zum Mitverfolgen/Teilen, Beamer & Seite ohne „Anmeldung").
+- **„Wo meldet man sich an?“ (3 Modi: Hier auf der Seite · Über anderen Link · Keine Anmeldung)** — QR/Anmeldung zeigt wahlweise auf die **Schüleransicht** (Anmeldung + Spielplan/Tabelle in der App), einen **externen Link**, oder **Spiel Live** (keine Anmeldung; Schüler bekommen nur einen QR zum Mitverfolgen/Teilen, Beamer & Seite ohne „Anmeldung").
 - **Teilnehmer einzeln hinzufügen** (Lehrer, ohne Code) **oder** per **Excel/CSV-Import** (Spalten *Vorname, Nachname, Klasse* — oder *Name, Klasse*; Namen werden gekürzt). **Vorlage**-Download inklusive. Feld **„Klasse / Funktion"** (auch *Lehrer/Direktor* möglich).
 - **Schweizer System** — automatische Auslosung mit Farbausgleich, Revanche-Vermeidung und Freilos bei ungerader Anzahl.
 - **Brett-Warteschlange** — bei mehr Partien als Brettern warten die übrigen Paarungen und rücken automatisch nach, sobald ein Brett frei wird.
