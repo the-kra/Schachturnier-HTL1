@@ -54,7 +54,9 @@ function isAdmin(){
 }
 const IS_BEAMER = _params.has("beamer");
 const IS_ARCHIVE = _params.has("archiv") || _params.has("archive");
-const SB_MODE  = !!(CONFIG.url && CONFIG.key && window.supabase);
+/* ?test = Übungs-Modus: komplett ohne Datenbank, nur im eigenen Browser-Tab — das echte Turnier bleibt unberührt */
+const IS_TEST  = _params.has("test");
+const SB_MODE  = !!(CONFIG.url && CONFIG.key && window.supabase) && !IS_TEST;
 const sb = SB_MODE ? window.supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
 /* ---- App-Status (im Speicher; bei Supabase aus DB geladen) ---- */
@@ -742,7 +744,7 @@ function renderStatusChip(){
 function renderBanner(){
   const b=$("#banner"); b.innerHTML="";
   if(!SB_MODE){
-    b.innerHTML='<div class="banner">'+ic('gear')+' <b>Lokal-Modus</b> (kein Supabase) — nur dieses Gerät, kein Live-Sync. Zum Testen perfekt; fürs Event Supabase im CONFIG-Block eintragen.</div>';
+    b.innerHTML=IS_TEST ? '<div class="banner">'+ic('gear')+' <b>Übungs-Modus</b> — nichts wird gespeichert, das echte Turnier und die echten Anmeldungen bleiben unberührt. Läuft nur in diesem Browser-Tab; beim Neuladen ist alles weg.</div>' : '<div class="banner">'+ic('gear')+' <b>Lokal-Modus</b> (kein Supabase) — nur dieses Gerät, kein Live-Sync. Zum Testen perfekt; fürs Event Supabase im CONFIG-Block eintragen.</div>';
   }
 }
 
